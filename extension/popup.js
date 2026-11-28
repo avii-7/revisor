@@ -1,5 +1,5 @@
 import { getLeetCodeProblem } from "./leetcode.js";
-import { checkSession, createProblem, libraryUrl, signInUrl, SignInRequiredError } from "./revisor-service.js";
+import { checkSession, createProblem, libraryUrl, signInUrl, SignInRequiredError, RevisorUnavailableError } from "./revisor-service.js";
 
 const problemLabel = document.querySelector("#problem");
 const status = document.querySelector("#status");
@@ -68,6 +68,11 @@ async function initialize() {
   } catch (error) {
     if (error instanceof SignInRequiredError) {
       showSignIn();
+      return;
+    }
+
+    if (error instanceof RevisorUnavailableError) {
+      status.textContent = "Revisor’s API is currently unavailable. Try again when the service is back online.";
       return;
     }
 

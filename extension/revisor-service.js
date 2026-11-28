@@ -1,19 +1,25 @@
-const API_URL = "https://revisor.up.railway.app/api/";
-const APP_URL = "https://revisor-free.web.app/";
+const API_URL = __REVISOR_API_URL__;
+const APP_URL = __REVISOR_APP_URL__;
 
 export const signInUrl = new URL("auth", APP_URL).href;
 export const libraryUrl = new URL("problems", APP_URL).href;
 
 export class SignInRequiredError extends Error {}
+export class RevisorUnavailableError extends Error {}
 
-function request(path, options) {
-  return fetch(new URL(path, API_URL), {
+async function request(path, options) {
+  const response = await fetch(new URL(path, API_URL), {
     ...options,
     credentials: "include",
     cache: "no-store",
     redirect: "error",
     signal: AbortSignal.timeout(15000),
   });
+
+  if (response.status === 404 && response.headers.get("x-railway-fallback") === "true") {
+    throw new RevisorUnavailableError();
+  }
+  return response;
 }
 
 async function authenticatedRequest(path, options) {
