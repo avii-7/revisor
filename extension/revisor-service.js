@@ -1,14 +1,15 @@
-const API_URL = __REVISOR_API_URL__;
-const APP_URL = __REVISOR_APP_URL__;
+import { getRevisorEndpoints } from "./revisor-endpoints.js";
 
-export const signInUrl = new URL("auth", APP_URL).href;
-export const libraryUrl = new URL("problems", APP_URL).href;
+const { apiUrl, appUrl } = getRevisorEndpoints(import.meta.env?.MODE);
+
+export const signInUrl = new URL("auth", appUrl).href;
+export const libraryUrl = new URL("problems", appUrl).href;
 
 export class SignInRequiredError extends Error {}
 export class RevisorUnavailableError extends Error {}
 
 async function request(path, options) {
-  const response = await fetch(new URL(path, API_URL), {
+  const response = await fetch(new URL(path, apiUrl), {
     ...options,
     credentials: "include",
     cache: "no-store",
@@ -53,5 +54,5 @@ export async function createProblem(problem) {
     return null;
   }
 
-  return new URL(`edit/${id}`, APP_URL).href;
+  return new URL(`edit/${id}`, appUrl).href;
 }

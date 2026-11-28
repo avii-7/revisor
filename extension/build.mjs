@@ -3,23 +3,21 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import { build } from "vite";
+import { getRevisorEndpoints } from "./revisor-endpoints.js";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const local = process.argv.includes("--local");
+const mode = local ? "local-extension" : "production";
 const folder = local ? "leetcode-extension-local" : "leetcode-extension";
 const outDir = fileURLToPath(new URL(`../build/${folder}/`, import.meta.url));
-const apiUrl = local ? "http://127.0.0.1:8080/api/" : "https://revisor.up.railway.app/api/";
-const appUrl = local ? "http://localhost:5173/" : "https://revisor-free.web.app/";
+const { apiUrl } = getRevisorEndpoints(mode);
 
 await build({
   configFile: false,
   root,
+  mode,
   base: "./",
   publicDir: false,
-  define: {
-    __REVISOR_API_URL__: JSON.stringify(apiUrl),
-    __REVISOR_APP_URL__: JSON.stringify(appUrl),
-  },
   plugins: [tailwindcss()],
   build: {
     outDir,
