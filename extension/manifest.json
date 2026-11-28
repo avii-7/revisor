@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Add to Revisor",
+  "version": "0.1.0",
+  "description": "Save LeetCode problems to your Revisor library.",
+  "permissions": ["activeTab"],
+  "host_permissions": ["https://revisor.up.railway.app/*"],
+  "action": {
+    "default_title": "Add to Revisor",
+    "default_popup": "popup.html"
+  }
+}

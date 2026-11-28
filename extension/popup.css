@@ -1,0 +1,91 @@
+:root {
+  /* Revisor design tokens from src/design/Colors.css and Typography.css. */
+  --color-surface: #0b1326;
+  --color-on-surface: #dae2fd;
+  --color-on-surface-variant: #c2c6d6;
+  --color-outline-variant: #424754;
+  --color-primary: #adc6ff;
+  --color-on-primary: #002e6a;
+  --font-primary: "Hanken Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--font-weight: 600;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  color-scheme: dark;
+}
+
+body {
+  width: 320px;
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-primary);
+}
+
+.popup {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+}
+
+.popup__heading {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-outline-variant);
+  font-size: var(--text-headline-md);
+  line-height: var(--text-headline-md--line-height);
+  font-weight: var(--text-headline-md--font-weight);
+}
+
+.popup__problem {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
+}
+
+.popup__status {
+  margin: 0;
+  color: var(--color-on-surface-variant);
+  font-size: var(--text-label-sm);
+  line-height: var(--text-label-sm--line-height);
+}
+
+.popup__status:empty {
+  position: absolute;
+}
+
+.popup__action {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-size: var(--text-body-md);
+  line-height: var(--text-body-md--line-height);
+  font-weight: var(--text-headline-md--font-weight);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.popup__action[hidden] {
+  display: none;
+}
+
+.popup__action:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.popup__action:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
