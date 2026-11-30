@@ -1,4 +1,3 @@
-import { FaChartBar, FaRedoAlt } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import DotGridBackground from "../common/DotGridBackground.tsx";
 import Header from "../common/Header.tsx";
@@ -9,6 +8,7 @@ import type { RevisionItemModel } from "../../shared/presenters/RevisionPresente
 import DashboardEmptyState from "./components/DashboardEmptyState.tsx";
 import DashboardItemsList from "./components/DashboardItemsList.tsx";
 import DashboardSkeleton, { DashboardItemsSkeleton } from "./components/DashboardSkeleton.tsx";
+import RevisionStats from "./components/RevisionStats.tsx";
 import LoadErrorState from "../common/LoadErrorState.tsx";
 import type { LoadStatus } from "../../shared/utilities/LoadStatus.ts";
 import "./DashboardPage.css";
@@ -102,27 +102,7 @@ const DashboardPage = () => {
           <>
             <RevisionHero revisionInfo={dashboard.revisionInfo} />
 
-            <div className="mt-8 grid gap-6 md:grid-cols-3">
-              {dashboard.revisionStats.map((stat) => {
-                const Icon = stat.id === "due_revision_items" ? FaRedoAlt : FaChartBar;
-                return (
-                  <article
-                    className="rounded-lg border border-outline-variant/70 bg-surface-container-low p-6"
-                    key={stat.id}
-                  >
-                    <div className="flex items-center gap-3 text-on-surface-variant">
-                      <Icon aria-hidden="true" className="size-4 text-primary" />
-                      <p className="text-label-sm font-medium uppercase">
-                        {stat.title}
-                      </p>
-                    </div>
-                    <p className="mt-2 text-headline-md font-normal text-on-surface">
-                      {stat.value}
-                    </p>
-                  </article>
-                );
-              })}
-            </div>
+            <RevisionStats stats={dashboard.revisionStats} className="mt-8" />
           </>
         )}
 

@@ -11,11 +11,14 @@ export default function DashboardSkeleton() {
           <div className="mt-8 h-12 w-36 rounded-xl bg-surface-container-high" />
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid gap-3 md:grid-cols-3 md:gap-4">
           {Array.from({ length: 3 }, (_, index) => (
-            <div key={index} className="rounded-lg border border-outline-variant/70 bg-surface-container-low p-6">
-              <div className="h-4 w-1/2 rounded bg-surface-container-high" />
-              <div className="mt-3 h-8 w-20 rounded bg-surface-container-high" />
+            <div key={index} className="flex items-center gap-3 rounded-2xl border border-outline-variant/50 bg-surface-container-low p-4 sm:p-5">
+              <div className="size-10 shrink-0 rounded-xl bg-surface-container-high" />
+              <div className="flex-1">
+                <div className="h-4 w-2/3 max-w-28 rounded bg-surface-container-high" />
+                <div className="mt-0.5 h-8 w-12 rounded bg-surface-container-high" />
+              </div>
             </div>
           ))}
         </div>
