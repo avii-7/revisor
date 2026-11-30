@@ -36,6 +36,10 @@ export class RevisionPresnter {
         await this.service.create(item);
     }
 
+    async previewImport(platformUrl: string) {
+        return this.service.previewImport(platformUrl);
+    }
+
     async loadItem(id: string): Promise<RevisionItemModel> {
         return toRevisionItemModel(await this.service.getRevisionItem(id));
     }
@@ -45,6 +49,7 @@ export class RevisionPresnter {
         const merged = {
             ...currentItem,
             title: updatedFields.title ?? currentItem.title,
+            content: updatedFields.content !== undefined ? updatedFields.content : currentItem.content,
             platformUrl: updatedFields.platformUrl !== undefined ? updatedFields.platformUrl : currentItem.platformUrl,
             keyIntuition: updatedFields.keyIntuition !== undefined ? updatedFields.keyIntuition : currentItem.keyIntuition,
             solutionCode: updatedFields.solutionCode !== undefined ? updatedFields.solutionCode : currentItem.solutionCode,

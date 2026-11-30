@@ -13,6 +13,7 @@ const revisionItemsPath = "revision-items/";
 
 const RevisionEndpoint = {
   items: revisionItemsPath,
+  fromUrl: `${revisionItemsPath}from-url`,
   item: (itemId: string) => `${revisionItemsPath}${itemId}`,
   review: (itemId: string) => `${revisionItemsPath}${itemId}/review/`,
   dueItems: "revision-items/due/",

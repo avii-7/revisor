@@ -10,7 +10,6 @@
   <body class="w-80 bg-surface font-primary text-on-surface scheme-dark">
     <main class="grid gap-3 p-5">
       <h1 class="border-b border-outline-variant pb-3 text-headline-md">Revisor</h1>
-      <p class="wrap-anywhere text-body-md" id="problem" hidden></p>
       <p class="text-label-sm text-on-surface-variant empty:absolute" id="status" role="status">Checking the current tab…</p>
       <button
         class="grid min-h-11 cursor-pointer place-items-center rounded-lg bg-primary px-4 py-2 text-body-md font-semibold text-on-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-65"
@@ -20,6 +19,10 @@
         class="grid min-h-11 cursor-pointer place-items-center rounded-lg bg-primary px-4 py-2 text-body-md font-semibold text-on-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary"
         id="link" target="_blank" rel="noopener noreferrer" hidden
       ></a>
+      <button
+        class="grid min-h-11 cursor-pointer place-items-center rounded-lg border border-outline px-4 py-2 text-body-md font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-65"
+        id="update" type="button" hidden
+      >Update</button>
     </main>
   </body>
 </html>

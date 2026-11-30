@@ -1,7 +1,7 @@
-export function getLeetCodeProblem(tab) {
-  if (!tab?.url) return null;
+export function getLeetCodeProblemUrl(tabUrl) {
+  if (!tabUrl) return null;
 
-  const url = new URL(tab.url);
+  const url = new URL(tabUrl);
   if (url.origin !== "https://leetcode.com" && url.origin !== "https://www.leetcode.com") {
     return null;
   }
@@ -9,12 +9,5 @@ export function getLeetCodeProblem(tab) {
   const slug = url.pathname.match(/^\/problems\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/|$)/)?.[1];
   if (!slug) return null;
 
-  const pageTitle = tab.title?.match(/^(?:\d+\.\s+)?(.+?)\s+[-–—]\s+LeetCode\s*$/i)?.[1]?.trim();
-  const genericTitle = /^(?:description|editorial|solutions?|submissions?|discuss|problems?)$/i;
-  const fallbackTitle = slug.split("-").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
-
-  return {
-    title: pageTitle && !genericTitle.test(pageTitle) ? pageTitle : fallbackTitle,
-    url: `https://leetcode.com/problems/${slug}/`,
-  };
+  return `https://leetcode.com/problems/${slug}/`;
 }

@@ -24,7 +24,7 @@ export const PreviewRevisionItemSchema = z.object({
 export const RevisionItemSchema = z.object({
   id: z.uuid(),
   title: z.string(),
-  content: z.string().optional(),
+  content: z.string().nullish(),
   platformUrl: z.string().nullish(),
   keyIntuition: z.string().nullish(),
   solutionCode: z.string().nullish(),
@@ -33,6 +33,12 @@ export const RevisionItemSchema = z.object({
   lastReview: z.string().nullish(),
   revisionCount: z.number(),
   tagIds: z.array(z.uuid()).nullish(),
+});
+
+export const RevisionItemImportPreviewSchema = z.object({
+  title: z.string(),
+  platformUrl: z.string(),
+  content: z.string(),
 });
 
 export const PageMetadataSchema = z.object({

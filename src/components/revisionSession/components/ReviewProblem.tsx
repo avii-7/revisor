@@ -45,7 +45,7 @@ export default function ReviewProblem({
             </span>
           </div>
 
-          <p className="text-body-md text-on-surface-variant leading-relaxed">
+          <p className="whitespace-pre-wrap wrap-anywhere text-body-md text-on-surface-variant leading-relaxed">
             {currentItem.content || "No description provided."}
           </p>
 

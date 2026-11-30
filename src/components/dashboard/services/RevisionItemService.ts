@@ -1,7 +1,9 @@
+import { isAxiosError } from "axios";
 import apiClient from "../../../network/ApiClient.ts";
 import { RevisionEndpoint } from "../../../network/Endpoints.ts";
 import {
     RevisionItemSchema,
+    RevisionItemImportPreviewSchema,
     type RevisionItemType,
     type PaginatedRevisionItemType,
     type CreateRevisionItemType,
@@ -16,6 +18,11 @@ export interface PageRequestType {
     page: number;
     size: number;
     tagIds?: string[];
+}
+
+export function getDuplicateRevisionItemId(error: unknown): string | undefined {
+    if (!isAxiosError<unknown>(error) || error.response?.status !== 409) return;
+    return RevisionItemSchema.pick({ id: true }).safeParse(error.response.data).data?.id;
 }
 
 export default class RevisionService {
@@ -44,6 +51,12 @@ export default class RevisionService {
     async create(item: CreateRevisionItemType) {
         const response = await apiClient.post<CreateRevisionItemType>(RevisionEndpoint.items, item);
         console.log(response.status);
+    }
+
+    async previewImport(platformUrl: string) {
+        const params = new URLSearchParams({ platform_url: platformUrl });
+        const response = await apiClient.get(RevisionEndpoint.fromUrl, { params, timeout: 12000 });
+        return RevisionItemImportPreviewSchema.parse(response.data);
     }
 
     async update(item: RevisionItemType) {

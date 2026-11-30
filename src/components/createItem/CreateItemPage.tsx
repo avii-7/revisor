@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import {
   FaArrowLeft,
-  FaLink,
   FaLightbulb,
   FaCode,
   FaSave,
@@ -17,7 +16,10 @@ import { Tab } from "./Tab";
 import { revisionPresetner } from "../../shared/container.ts";
 import { getApiErrorReason } from "../../network/getApiErrorReason.ts";
 import type { LoadStatus } from "../../shared/utilities/LoadStatus.ts";
+import { useAsyncAction } from "../../shared/utilities/useAsyncAction.ts";
+import { getDuplicateRevisionItemId } from "../dashboard/services/RevisionItemService.ts";
 import ItemTagsField from "./ItemTagsField.tsx";
+import ProblemUrlField, { type ProblemUrlFeedback } from "./ProblemUrlField.tsx";
 
 export default function CreateItemPage() {
   const { id } = useParams<{ id: string }>();
@@ -28,6 +30,9 @@ function RevisionItemForm({ id }: { id?: string }) {
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
+  const [savedContent, setSavedContent] = useState("");
+  const [draftContent, setDraftContent] = useState<string>();
+  const [urlFeedback, setUrlFeedback] = useState<ProblemUrlFeedback | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>(Tab.intuition);
   const [intuition, setIntuition] = useState("");
   const [code, setCode] = useState("");
@@ -36,6 +41,9 @@ function RevisionItemForm({ id }: { id?: string }) {
   const [isSaving, setIsSaving] = useState(false);
   const [loadStatus, setLoadStatus] = useState<LoadStatus>(id ? "loading" : "success");
   const [error, setError] = useState<string | null>(null);
+  const { execute: fetchPreview, isPending: isFetching } = useAsyncAction(
+    (platformUrl: string) => revisionPresetner.previewImport(platformUrl),
+  );
 
   useEffect(() => {
     if (!id) return;
@@ -46,6 +54,7 @@ function RevisionItemForm({ id }: { id?: string }) {
         if (!active) return;
         setTitle(item.title);
         setUrl(item.platformUrl || "");
+        setSavedContent(item.content ?? "");
         setIntuition(item.keyIntuition || "");
         setCode(item.solutionCode || "");
         setSavedTagIds([...new Set(item.tagIds)]);
@@ -62,6 +71,30 @@ function RevisionItemForm({ id }: { id?: string }) {
   }, [id]);
 
   const intuitionRef = useRef<HTMLTextAreaElement>(null);
+
+  const handleUrlChange = (value: string) => {
+    setUrl(value);
+    setUrlFeedback(null);
+  };
+
+  const handleFetch = async () => {
+    const platformUrl = url.trim();
+    if (!platformUrl || isFetching || isSaving) return;
+
+    setUrlFeedback(null);
+    setError(null);
+    const result = await fetchPreview(platformUrl);
+    if (result.status === "success") {
+      setTitle(result.data.title);
+      setUrl(result.data.platformUrl);
+      setDraftContent(result.data.content);
+    } else if (result.status === "error") {
+      const duplicateId = getDuplicateRevisionItemId(result.error);
+      setUrlFeedback(duplicateId
+        ? { status: "duplicate", id: duplicateId }
+        : { status: "error", message: getApiErrorReason(result.error) ?? "Couldn’t fetch the problem. Try again." });
+    }
+  };
 
   const changeTagSelection = (tagId: string, selected: boolean) => {
     setDraftTagIds((draft) => {
@@ -106,7 +139,7 @@ function RevisionItemForm({ id }: { id?: string }) {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loadStatus !== "success" || isSaving) return;
+    if (loadStatus !== "success" || isSaving || isFetching || urlFeedback?.status === "duplicate") return;
     if (!title.trim()) {
       setError("Problem title is required.");
       return;
@@ -126,13 +159,19 @@ function RevisionItemForm({ id }: { id?: string }) {
         await revisionPresetner.update(id, {
           ...fields,
           platformUrl: fields.platformUrl || null,
+          content: draftContent === undefined ? undefined : draftContent.trim() || null,
           tagIds: draftTagIds,
         });
       } else {
-        await revisionPresetner.create({ ...fields, content: null, tagIds: draftTagIds });
+        await revisionPresetner.create({ ...fields, content: draftContent?.trim() || null, tagIds: draftTagIds });
       }
       navigate("/");
     } catch (err) {
+      const duplicateId = !id && getDuplicateRevisionItemId(err);
+      if (duplicateId) {
+        setUrlFeedback({ status: "duplicate", id: duplicateId });
+        return;
+      }
       console.error("Failed to save problem:", err);
       setError(getApiErrorReason(err) ?? "Failed to save the problem. Please check your connection and try again.");
     } finally {
@@ -179,7 +218,7 @@ function RevisionItemForm({ id }: { id?: string }) {
             <button
               type="button"
               onClick={handleSave}
-              disabled={isSaving || loadStatus !== "success"}
+              disabled={isSaving || isFetching || urlFeedback?.status === "duplicate" || loadStatus !== "success"}
               className="flex items-center gap-2 rounded-lg bg-primary-container px-6 py-2.5 text-label-sm font-semibold text-on-primary-container shadow-[0_12px_30px_rgba(77,142,255,0.22)] transition hover:bg-primary hover:text-on-primary hover:shadow-[0_12px_36px_rgba(77,142,255,0.35)] active:scale-[0.98] disabled:opacity-50 focus:outline-none cursor-pointer"
             >
               <FaSave className="size-4" /> {id ? "Save Changes" : "Save Problem"}
@@ -215,31 +254,36 @@ function RevisionItemForm({ id }: { id?: string }) {
                 required
                 placeholder="e.g., Two Sum, Merge K Sorted Lists..."
                 value={title}
+                disabled={isFetching}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full bg-white text-surface-container-lowest placeholder:text-outline/70 border border-outline-variant/40 rounded-lg px-4 py-3.5 text-base font-normal shadow-inner transition focus:outline-none focus:ring-2 focus:ring-primary/45 focus:border-transparent"
               />
             </div>
 
+            <ProblemUrlField
+              value={url}
+              onChange={handleUrlChange}
+              onFetch={id ? undefined : handleFetch}
+              isFetching={isFetching}
+              disabled={isSaving || isFetching}
+              feedback={urlFeedback}
+            />
+
             <div className="flex flex-col">
               <label
-                htmlFor="url"
-                className="text-label-sm font-semibold tracking-[0.05em] text-primary-fixed-dim uppercase mb-2"
+                htmlFor="content"
+                className="mb-2 text-label-sm font-semibold uppercase text-primary-fixed-dim"
               >
-                Platform URL (Optional)
+                Description and examples
               </label>
-              <div className="relative flex items-center">
-                <div className="absolute left-4 text-outline/80 pointer-events-none">
-                  <FaLink className="size-4" />
-                </div>
-                <input
-                  id="url"
-                  type="url"
-                  placeholder="https://leetcode.com/problems/..."
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  className="w-full bg-white text-surface-container-lowest placeholder:text-outline/70 border border-outline-variant/40 rounded-lg pl-11 pr-4 py-3.5 text-base font-normal shadow-inner transition focus:outline-none focus:ring-2 focus:ring-primary/45 focus:border-transparent"
-                />
-              </div>
+              <textarea
+                id="content"
+                rows={6}
+                value={draftContent ?? savedContent}
+                onChange={(event) => setDraftContent(event.target.value)}
+                disabled={isFetching}
+                className="w-full resize-y rounded-lg border border-outline-variant/40 bg-on-surface px-4 py-3 text-body-md text-surface focus:outline-none focus:ring-2 focus:ring-primary/45"
+              />
             </div>
 
             <ItemTagsField selectedIds={draftTagIds ?? savedTagIds} onSelectionChange={changeTagSelection} disabled={isSaving} />
